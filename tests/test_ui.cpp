@@ -858,10 +858,10 @@ private slots:
         QListWidget* list = pane.stanzaList();
         QCOMPARE(list->count(), 5);
 
-        // Row heights: separators are visible space (2 px per blank line); the first row has none.
+        // Row heights: 1 blank line stays tight (2 px); each extra blank line adds 16 px; the first row has none.
         const int base = list->sizeHintForRow(0);
         QCOMPARE(list->sizeHintForRow(1) - base, 2);
-        QCOMPARE(list->sizeHintForRow(3) - base, 4);       // two blank lines before LINE FOUR
+        QCOMPARE(list->sizeHintForRow(3) - base, 18);      // two blank lines before LINE FOUR (2 + 16)
         QCOMPARE(list->sizeHintForRow(4) - base, 2);
 
         QSignalSpy changed(&pane, &SlidePaneView::currentSlideChanged);
@@ -915,7 +915,7 @@ private slots:
         QCOMPARE(list->count(), 3);
         const int base = list->sizeHintForRow(0);
         QCOMPARE(list->sizeHintForRow(1) - base, 2);
-        QCOMPARE(list->sizeHintForRow(2) - base, 6);              // three blank lines
+        QCOMPARE(list->sizeHintForRow(2) - base, 34);             // three blank lines (2 + 2*16)
 
         // edit: remove the long gap, add a stanza
         Song edited = created;
@@ -924,13 +924,13 @@ private slots:
         list = w.previewPane()->stanzaList();
         QCOMPARE(list->count(), 4);
         QCOMPARE(list->sizeHintForRow(2) - list->sizeHintForRow(0), 2);
-        QCOMPARE(list->sizeHintForRow(3) - list->sizeHintForRow(0), 4);
+        QCOMPARE(list->sizeHintForRow(3) - list->sizeHintForRow(0), 18);
 
         // the same through the schedule and the live pane (Go Live keeps stanza navigation by index)
         w.goLive(3);
         QCOMPARE(w.livePane()->slides().size(), 4);
         QCOMPARE(w.livePane()->currentSlideIndex(), 3);
-        QCOMPARE(w.livePane()->stanzaList()->sizeHintForRow(3) - w.livePane()->stanzaList()->sizeHintForRow(0), 4);
+        QCOMPARE(w.livePane()->stanzaList()->sizeHintForRow(3) - w.livePane()->stanzaList()->sizeHintForRow(0), 18);
         w.liveFirst();
         QCOMPARE(w.projection()->state().activeSlide->content, QStringLiteral("A"));
     }
@@ -1316,9 +1316,8 @@ private slots:
         QCOMPARE(dlg.sizeEdit()->text(), QStringLiteral("13"));
         QVERIFY(dlg.boldButton()->isChecked() && dlg.shadowButton()->isChecked() && dlg.outlineButton()->isChecked());
         QVERIFY(!dlg.italicButton()->isChecked() && !dlg.underlineButton()->isChecked());
-        QCOMPARE(dlg.currentBackground(), QStringLiteral("#001833"));
+        QVERIFY(dlg.currentBackground().isEmpty());
         QVERIFY(dlg.linkedCheck()->isChecked());
-        QCOMPARE(dlg.backgroundCombo()->count(), 5);
         QCOMPARE(dlg.fontCombo()->count(), 6);
         QCOMPARE(dlg.size(), QSize(820, 580));
         QVERIFY(!dlg.iconButtons().first()->isEnabled()); // Song Information: no behaviour in the reference
@@ -1330,7 +1329,6 @@ private slots:
         dlg.italicButton()->click();
         dlg.underlineButton()->click();
         dlg.shadowButton()->click();
-        dlg.backgroundCombo()->setCurrentIndex(2);
         dlg.okButton()->click();
         QCOMPARE(dlg.result(), static_cast<int>(QDialog::Accepted));
 
@@ -1340,7 +1338,7 @@ private slots:
         QCOMPARE(r.fontFamily, QStringLiteral("Verdana"));
         QCOMPARE(r.fontSize, 20);
         QVERIFY(r.isBold && r.isItalic && r.isUnderline && !r.hasShadow && r.hasOutline);
-        QCOMPARE(r.defaultBackground, QStringLiteral("#1A1B41"));
+        QVERIFY(r.defaultBackground.isEmpty()); // new songs never lock a static background
         QVERIFY(!r.id.isEmpty());
 
         // invalid size falls back to 13; Reset Attributes restores the defaults
@@ -1394,15 +1392,6 @@ private slots:
         QCOMPARE(r.fontColor, QStringLiteral("#FFEE00"));
         QCOMPARE(r.defaultBackground, QStringLiteral("C:/some/custom.png"));
         QCOMPARE(orig.title, QStringLiteral("Old Title")); // the original object is never mutated
-
-        dlg.backgroundCombo()->setCurrentIndex(3);
-        QCOMPARE(dlg.resultSong().defaultBackground, QStringLiteral("#1E293B"));
-
-        // A preset background is shown selected
-        Song preset = orig;
-        preset.defaultBackground = QStringLiteral("#064E3B");
-        SongEditorWindow dlg2(&preset);
-        QCOMPARE(dlg2.backgroundCombo()->currentIndex(), 4);
     }
 
     void songEditorPreviewFollowsTheCaret()

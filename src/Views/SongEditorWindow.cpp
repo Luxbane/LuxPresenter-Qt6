@@ -29,12 +29,6 @@ namespace Lux {
 
 namespace {
 
-struct Preset { const char* name; const char* hex; };
-const Preset kBackgrounds[] = {
-    {"Deep Blue Majesty", "#001833"}, {"Midnight Navy", "#0B132B"}, {"Royal Indigo", "#1A1B41"},
-    {"Slate Charcoal", "#1E293B"},    {"Emerald Dark", "#064E3B"},
-};
-
 struct FontChoice { const char* label; const char* family; };
 const FontChoice kFonts[] = {
     {"Default (Tahoma)", "Tahoma"}, {"Arial", "Arial"},       {"Segoe UI", "Segoe UI"},
@@ -258,10 +252,6 @@ SongEditorWindow::SongEditorWindow(const Song* existing, QWidget* parent) : QDia
     m_color->setCheckable(false);
     m_color->setEnabled(false);
     QFont cf = m_color->font(); cf.setBold(true); m_color->setFont(cf);
-    m_background = new QComboBox(fmt);
-    m_background->setFixedSize(145, 22);
-    for (const Preset& pr : kBackgrounds)
-        m_background->addItem(QString::fromLatin1(pr.name), QString::fromLatin1(pr.hex));
     auto* reset = new QPushButton(QStringLiteral("Reset Attributes"), fmt);
     reset->setFlat(true);
     reset->setCursor(Qt::PointingHandCursor);
@@ -274,8 +264,6 @@ SongEditorWindow::SongEditorWindow(const Song* existing, QWidget* parent) : QDia
         fl->addWidget(b);
         fl->addSpacing(1);
     }
-    fl->addSpacing(8);
-    fl->addWidget(m_background);
     fl->addStretch(1);
     fl->addWidget(reset);
     root->addWidget(fmt);
@@ -344,15 +332,9 @@ SongEditorWindow::SongEditorWindow(const Song* existing, QWidget* parent) : QDia
         m_original = Song();
         m_title->setText(QStringLiteral("New Song"));
         m_lyrics->setPlainText(QStringLiteral("[Verse 1]\nEnter lyrics here..."));
-        m_currentBackground = QStringLiteral("#001833"); // the combo starts on "Deep Blue Majesty"
+        m_currentBackground = QStringLiteral(""); // new songs never lock a static background
         selectFontFamily(QStringLiteral("Tahoma"));
         m_size->setText(QStringLiteral("13"));
-    }
-    // Show the matching preset without altering the song's own background value.
-    {
-        const int idx = m_background->findData(m_currentBackground, Qt::UserRole, Qt::MatchFixedString);
-        QSignalBlocker block(m_background);
-        m_background->setCurrentIndex(idx >= 0 ? idx : 0);
     }
 
     // --- connections ---
@@ -363,7 +345,6 @@ SongEditorWindow::SongEditorWindow(const Song* existing, QWidget* parent) : QDia
     connect(m_size, &QLineEdit::textChanged, this, &SongEditorWindow::updatePreview);
     for (QToolButton* b : {m_bold, m_italic, m_underline, m_shadow, m_outline})
         connect(b, &QToolButton::clicked, this, &SongEditorWindow::updatePreview);
-    connect(m_background, &QComboBox::currentIndexChanged, this, &SongEditorWindow::onBackgroundChanged);
     connect(reset, &QPushButton::clicked, this, &SongEditorWindow::resetAttributes);
     connect(m_ok, &QPushButton::clicked, this, &QDialog::accept);
     connect(m_cancel, &QPushButton::clicked, this, &QDialog::reject);
@@ -414,14 +395,6 @@ void SongEditorWindow::resetAttributes()
     m_underline->setChecked(false);
     m_shadow->setChecked(true);
     m_outline->setChecked(true);
-    updatePreview();
-}
-
-void SongEditorWindow::onBackgroundChanged(int index)
-{
-    if (index < 0)
-        return;
-    m_currentBackground = m_background->itemData(index).toString();
     updatePreview();
 }
 

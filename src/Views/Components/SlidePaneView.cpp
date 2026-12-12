@@ -37,10 +37,17 @@ QString formatTime(double seconds)
 
 enum Role { LabelRole = Qt::UserRole, ContentRole, TypeRole, GapRole };
 
-constexpr int kBlankLineHeight = 2;   // tight spacing between slides ("mepet")
+constexpr int kBlankLineHeight = 2;       // tight spacing between normal adjacent slides ("mepet")
+constexpr int kExtraBlankLineHeight = 16; // visible gap per extra blank line (2+ Enters separating verse/chorus)
 
 // Blank lines before a stanza, shown as empty (unselectable) space above its row.
-int gapPixels(const QModelIndex& idx) { return qMax(0, idx.data(GapRole).toInt()) * kBlankLineHeight; }
+int gapPixels(const QModelIndex& idx)
+{
+    const int n = qMax(0, idx.data(GapRole).toInt());
+    if (n <= 0)
+        return 0;
+    return kBlankLineHeight + (n - 1) * kExtraBlankLineHeight;
+}
 
 QColor bannerColor(SlideType t)
 {

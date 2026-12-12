@@ -44,7 +44,6 @@ public:
     QToolButton* underlineButton() const { return m_underline; }
     QToolButton* shadowButton() const { return m_shadow; }
     QToolButton* outlineButton() const { return m_outline; }
-    QComboBox* backgroundCombo() const { return m_background; }
     QPushButton* okButton() const { return m_ok; }
     QPushButton* cancelButton() const { return m_cancel; }
     QCheckBox* linkedCheck() const { return m_linked; }
@@ -55,7 +54,6 @@ public:
 private slots:
     void updatePreview();
     void resetAttributes();
-    void onBackgroundChanged(int index);
 
 private:
     QString selectedFontFamily() const;
@@ -70,7 +68,6 @@ private:
     QComboBox* m_font;
     QLineEdit* m_size;
     QToolButton *m_bold, *m_italic, *m_underline, *m_shadow, *m_outline, *m_color;
-    QComboBox* m_background;
     EditorPreview* m_preview;
     QCheckBox* m_linked;
     QPushButton *m_ok, *m_cancel;

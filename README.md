@@ -13,6 +13,27 @@
 
 ---
 
+## Screenshots
+
+![Main Workspace — Preview & Live Song Projection](docs/screenshots/1.png)
+
+| Song Editor & Live Preview | Background Options |
+| :---: | :---: |
+| ![Song Editor](docs/screenshots/3.png) | ![Background Options](docs/screenshots/2.png) |
+
+| Presentation Documents (PDF / PPTX) | Stage Display (Confidence Monitor) |
+| :---: | :---: |
+| ![Presentation Documents](docs/screenshots/4.png) | ![Stage Display](docs/screenshots/5.png) |
+
+<details>
+<summary>Integrated Online Browser (WebView2 + uBlock Origin)</summary>
+
+![Integrated Online Browser](docs/screenshots/6.png)
+
+</details>
+
+---
+
 ## Key Features
 
 * **Dual-Screen Projection Engine**
