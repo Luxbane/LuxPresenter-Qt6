@@ -87,6 +87,13 @@ Visit the [GitHub Releases](https://github.com/Luxbane/LuxPresenter-Qt6/releases
 3. **Portable Edition**
    * Standalone package ready to run off a USB drive without installation.
 
+> [!NOTE]
+> **Windows SmartScreen ("Windows protected your PC")**
+> Because LuxPresenter is a free, open-source project distributed without a paid code-signing certificate, Windows SmartScreen may show a warning the first time you run `LuxPresenter_Setup.exe` or `LuxPresenter.exe`.
+> * Click **More info** → **Run anyway** to proceed.
+> * If you downloaded a `.zip` package and Windows blocks it, right-click the `.zip` file → **Properties** → check **Unblock** → **Apply** before extracting.
+> * The full source code is publicly available in this repository if you wish to inspect or build it yourself.
+
 ---
 
 ## System Requirements
